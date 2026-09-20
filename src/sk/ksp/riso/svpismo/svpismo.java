@@ -22,6 +22,7 @@ import android.webkit.WebViewClient;
 import android.widget.Button;
 import android.widget.CompoundButton;
 
+import androidx.activity.OnBackPressedCallback;
 import androidx.appcompat.app.ActionBarDrawerToggle;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.widget.Toolbar;
@@ -293,6 +294,13 @@ public class svpismo extends AppCompatActivity
         tap_gesture_detector = new GestureDetector(this,
                                        new GestureDetector.SimpleOnGestureListener());
         tap_gesture_detector.setOnDoubleTapListener(this);
+
+        getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
+           @Override
+           public void handleOnBackPressed() {
+             handleBackPressed();
+           }
+        });
 
         wv.getSettings().setJavaScriptEnabled(true);
         wv.addJavascriptInterface(new JSInterface(this), "bridge");
@@ -641,12 +649,8 @@ public class svpismo extends AppCompatActivity
     @Override
     public boolean onKeyDown(int keyCode, KeyEvent event) {
       if ((keyCode == KeyEvent.KEYCODE_BACK)) {
-        if (canGoBack()) {
-          goBack();
-          return true;
-        }
-        history.pop();
-        scroll_to = history.getCurrent().scroll;
+        handleBackPressed();
+        return true;
       }
       if (keyCode == KeyEvent.KEYCODE_VOLUME_UP) {
         wv.pageUp(false);
@@ -657,6 +661,15 @@ public class svpismo extends AppCompatActivity
         return true;
       }
       return super.onKeyDown(keyCode, event);
+    }
+
+    private void handleBackPressed() {
+      if (canGoBack()) {
+        goBack();
+      } else {
+        history.pop();
+        scroll_to = history.getCurrent().scroll;
+      }
     }
 
     @Override

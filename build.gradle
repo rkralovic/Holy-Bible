@@ -33,11 +33,11 @@ if (hasKeystoreProperties) {
 android {
   namespace 'sk.ksp.riso.svpismo'
   compileSdk 36
-  ndkVersion '28.2.13676358'
+  // ndkVersion '28.2.13676358'
 
   defaultConfig {
     targetSdk 36
-    minSdk 21
+    minSdkVersion 23
     ndk {
       // Tells Gradle to build outputs for the following ABIs and package
       // them into your APK.
