@@ -6,7 +6,6 @@ import android.content.res.*;
 import android.content.SharedPreferences;
 import android.os.Build;
 import android.os.Bundle;
-import android.os.PowerManager;
 import android.util.Log;
 import android.view.GestureDetector;
 import android.view.KeyEvent;
@@ -58,8 +57,6 @@ public class svpismo extends AppCompatActivity
     boolean comments, nightmode, fullscreen, screenlock, translation_nvg;
     History history;
     final String toc_url = "pismo.php?obsah=long";
-
-    PowerManager.WakeLock lock;
 
     boolean is_broken_kitkat() {
       if (Build.VERSION.SDK_INT >= 19) return true;
@@ -130,9 +127,6 @@ public class svpismo extends AppCompatActivity
       super.onCreate(savedInstanceState);
 
       final svpismo myself = this;
-
-      lock = ((PowerManager)getSystemService(POWER_SERVICE))
-                 .newWakeLock(PowerManager.SCREEN_BRIGHT_WAKE_LOCK, "svpismo");
 
       requestWindowFeature(Window.FEATURE_NO_TITLE);
       setContentView(R.layout.svpismo);
@@ -227,6 +221,7 @@ public class svpismo extends AppCompatActivity
 //        Log.v("svpismo", "init with scale " + scale);
 
       wv = (WebView)findViewById(R.id.wv);
+      wv.setKeepScreenOn(screenlock);
       wv.getSettings().setBuiltInZoomControls(true);
       wv.getSettings().setDisplayZoomControls(false);
       wv.getSettings().setSupportZoom(true);
@@ -373,7 +368,7 @@ public class svpismo extends AppCompatActivity
           }
         });
 
-        onNewIntent(getIntent());
+        handleIntent(getIntent());
         updateFullscreen();
       } catch (IOException e) {
         wv.loadData("Some problem.", "text/html", "utf-8");
@@ -412,9 +407,14 @@ public class svpismo extends AppCompatActivity
 
     @Override
     protected void onNewIntent(Intent intent) {
-      if (intent != null && (
-            intent.getAction().equals("sk.ksp.riso.svpismo.action.SHOW") ||
-            intent.getAction().equals("android.intent.action.VIEW"))) {
+      super.onNewIntent(intent);
+      handleIntent(intent);
+    }
+
+    private void handleIntent(Intent intent) {
+      if (intent != null && intent.getData() != null && (
+            "sk.ksp.riso.svpismo.action.SHOW".equals(intent.getAction()) ||
+            Intent.ACTION_VIEW.equals(intent.getAction()))) {
         if (intent.hasExtra("nightmode")) {
           nightmode = intent.getBooleanExtra("nightmode", false);
           syncPreferences();
@@ -428,11 +428,13 @@ public class svpismo extends AppCompatActivity
       }
     }
 
+    @Override
     protected void onSaveInstanceState(Bundle outState) {
       scale = (int)(wv.getScale()*100);
       wv.setInitialScale(scale);
       Log.v("svpismo", "onSaveInstanceState " + scale);
       syncPreferences();
+      super.onSaveInstanceState(outState);
     }
 
     void syncPreferences() {
@@ -589,12 +591,7 @@ public class svpismo extends AppCompatActivity
 
     void toggleScreenlock() {
       screenlock = !screenlock;
-      if (screenlock) {
-        lock.acquire();
-      } else {
-        lock.release();
-      }
-      syncPreferences();
+      wv.setKeepScreenOn(screenlock);
       syncPreferences();
       updateMenu();
     }
@@ -611,47 +608,30 @@ public class svpismo extends AppCompatActivity
       updateMenu();
     }
 
+    private void openBookmarks() {
+      Intent intent = new Intent(this, Bookmarks.class);
+      intent.putExtra("location", history.getCurrent().url);
+      intent.putExtra("position", wv.getScrollY() / (float)wv.getContentHeight());
+      startActivityForResult(intent, Bookmarks.BOOKMARKS);
+    }
+
     @Override
     public boolean onOptionsItemSelected(MenuItem item) {
-      // Handle item selection
-      switch (item.getItemId()) {
-        case R.id.toc_toolbar:
-          loadUrl("pismo.cgi", -1);
-          return true;
-        case R.id.nightmode_toggle_toolbar:
-          toggleNightMode();
-          return true;
-        case R.id.bookmarks_toolbar:
-	  Intent i = new Intent(this, Bookmarks.class);
-	  i.putExtra("location", history.getCurrent().url);
-	  i.putExtra("position", wv.getScrollY() / (float)wv.getContentHeight());
-	  startActivityForResult(i, Bookmarks.BOOKMARKS);
-          return true;
-          /*
-        case R.id.comments_toggle_toolbar:
-          toggleComments();
-          return true;
-        case R.id.fullscreen_toggle_toolbar:
-          toggleFullscreen();
-          return true;
-        case R.id.screenlock_toggle_toolbar:
-          toggleScreenlock();
-          return true;
-        case R.id.translation_toggle_toolbar:
-          toggleTranslation();
-          return true;
-          */
-        default:
-          return super.onOptionsItemSelected(item);
+      int id = item.getItemId();
+      if (id == R.id.toc_toolbar) {
+        loadUrl("pismo.cgi", -1);
+      } else if (id == R.id.nightmode_toggle_toolbar) {
+        toggleNightMode();
+      } else if (id == R.id.bookmarks_toolbar) {
+        openBookmarks();
+      } else {
+        return super.onOptionsItemSelected(item);
       }
+      return true;
     }
 
     @Override
     public boolean onKeyDown(int keyCode, KeyEvent event) {
-      if ((keyCode == KeyEvent.KEYCODE_BACK)) {
-        handleBackPressed();
-        return true;
-      }
       if (keyCode == KeyEvent.KEYCODE_VOLUME_UP) {
         wv.pageUp(false);
         return true;
@@ -695,31 +675,21 @@ public class svpismo extends AppCompatActivity
 
     @Override
     public boolean onNavigationItemSelected(MenuItem item) {
-      switch (item.getItemId()) {
-        case R.id.toc:
-          loadUrl(toc_url, -1);
-          break;
-        case R.id.comments_toggle:
-          toggleComments();
-          break;
-        case R.id.nightmode_toggle:
-          toggleNightMode();
-          break;
-        case R.id.fullscreen_toggle:
-          toggleFullscreen();
-          break;
-        case R.id.screenlock_toggle:
-          toggleScreenlock();
-          break;
-        case R.id.translation_toggle:
-          toggleTranslation();
-          break;
-        case R.id.bookmarks:
-	  Intent i = new Intent(this, Bookmarks.class);
-	  i.putExtra("location", history.getCurrent().url);
-	  i.putExtra("position", wv.getScrollY() / (float)wv.getContentHeight());
-	  startActivityForResult(i, Bookmarks.BOOKMARKS);
-          break;
+      int id = item.getItemId();
+      if (id == R.id.toc) {
+        loadUrl(toc_url, -1);
+      } else if (id == R.id.comments_toggle) {
+        toggleComments();
+      } else if (id == R.id.nightmode_toggle) {
+        toggleNightMode();
+      } else if (id == R.id.fullscreen_toggle) {
+        toggleFullscreen();
+      } else if (id == R.id.screenlock_toggle) {
+        toggleScreenlock();
+      } else if (id == R.id.translation_toggle) {
+        toggleTranslation();
+      } else if (id == R.id.bookmarks) {
+        openBookmarks();
       }
       drawer.closeDrawer(GravityCompat.START);
       return true;
@@ -750,22 +720,6 @@ public class svpismo extends AppCompatActivity
         params.flags &= ~WindowManager.LayoutParams.FLAG_FULLSCREEN;
       }
       getWindow().setAttributes(params);
-    }
-
-    @Override
-    protected void onResume() {
-      if (screenlock) {
-        lock.acquire();
-      }
-      super.onResume();
-    }
-
-    @Override
-    protected void onPause() {
-      super.onPause();
-      if (screenlock) {
-        lock.release();
-      }
     }
 
     @Override

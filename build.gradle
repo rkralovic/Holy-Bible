@@ -4,7 +4,7 @@ buildscript {
     google()
   }
   dependencies {
-    classpath 'com.android.tools.build:gradle:8.11.0'
+    classpath 'com.android.tools.build:gradle:9.4.0'
   }
 }
 
@@ -31,23 +31,23 @@ if (hasKeystoreProperties) {
 }
 
 android {
-  namespace 'sk.ksp.riso.svpismo'
-  compileSdk 36
-  // ndkVersion '28.2.13676358'
+  namespace = 'sk.ksp.riso.svpismo'
+  compileSdk = 36
+  ndkVersion = '28.2.13676358'
 
   defaultConfig {
-    targetSdk 36
-    minSdkVersion 23
+    targetSdk = 36
+    minSdk = 23
     ndk {
       // Tells Gradle to build outputs for the following ABIs and package
       // them into your APK.
-      abiFilters 'x86', 'x86_64', 'armeabi-v7a', 'arm64-v8a'
+      abiFilters += ['x86', 'x86_64', 'armeabi-v7a', 'arm64-v8a']
     }
   }
 
   externalNativeBuild {
     ndkBuild {
-      path "jni/Android.mk"
+      path = file('jni/Android.mk')
     }
   }
 
@@ -57,31 +57,31 @@ android {
       java.srcDirs = ['src']
       resources.srcDirs = ['src']
       aidl.srcDirs = ['src']
-      renderscript.srcDirs = ['src']
       res.srcDirs = ['res']
       assets.srcDirs = ['assets']
       // jniLibs.srcDirs 'libs'
     }
   }
 
-  aaptOptions {
-    noCompress ''
+  androidResources {
+    // AssetManager.openFd requires uncompressed assets.
+    noCompress.add('')
   }
 
   signingConfigs {
     if (hasKeystoreProperties) {
       release {
-        keyAlias keystoreProperties['keyAlias']
-        keyPassword keystoreProperties['keyPassword']
-        storeFile file(keystoreProperties['storeFile'])
-        storePassword keystoreProperties['storePassword']
+        keyAlias = keystoreProperties['keyAlias']
+        keyPassword = keystoreProperties['keyPassword']
+        storeFile = file(keystoreProperties['storeFile'])
+        storePassword = keystoreProperties['storePassword']
       }
     }
   }
   buildTypes {
     release {
       if (hasKeystoreProperties) {
-        signingConfig signingConfigs.release
+        signingConfig = signingConfigs.release
       }
     }
   }

@@ -18,7 +18,7 @@ LOCAL_LDLIBS    := -llog
 #LOCAL_LDLIBS    := -landroid -llog
 #LOCAL_STATIC_LIBRARIES := android_native_app_glue
 
-LOCAL_CFLAGS    += "-Wl,-z,max-page-size=16384"
+LOCAL_LDFLAGS   += -Wl,-z,max-page-size=16384
 
 #include $(BUILD_STATIC_LIBRARY)
 include $(BUILD_SHARED_LIBRARY)
