@@ -15,7 +15,6 @@ import android.view.MenuItem;
 import android.view.ScaleGestureDetector;
 import android.view.View;
 import android.view.Window;
-import android.view.WindowManager;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.widget.Button;
@@ -27,6 +26,9 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.widget.Toolbar;
 import androidx.core.view.GravityCompat;
 import androidx.core.view.MenuItemCompat;
+import androidx.core.view.WindowCompat;
+import androidx.core.view.WindowInsetsCompat;
+import androidx.core.view.WindowInsetsControllerCompat;
 import androidx.drawerlayout.widget.DrawerLayout;
 
 import com.google.android.material.navigation.NavigationView;
@@ -127,6 +129,7 @@ public class svpismo extends AppCompatActivity
       final svpismo myself = this;
 
       requestWindowFeature(Window.FEATURE_NO_TITLE);
+      WindowCompat.setDecorFitsSystemWindows(getWindow(), false);
       setContentView(R.layout.svpismo);
 
       toolbar = (Toolbar) findViewById(R.id.svpismo_toolbar);
@@ -666,17 +669,16 @@ public class svpismo extends AppCompatActivity
     }
 
     void updateFullscreen() {
-      WindowManager.LayoutParams params = getWindow().getAttributes();
+      WindowInsetsControllerCompat controller = WindowCompat.getInsetsController(getWindow(), wv);
       if (fullscreen) {
         findViewById(R.id.navbar).setVisibility(View.GONE);
         toolbar.setVisibility(View.GONE);
-        params.flags |= WindowManager.LayoutParams.FLAG_FULLSCREEN;
+        controller.hide(WindowInsetsCompat.Type.statusBars());
       } else {
         findViewById(R.id.navbar).setVisibility(View.VISIBLE);
         toolbar.setVisibility(View.VISIBLE);
-        params.flags &= ~WindowManager.LayoutParams.FLAG_FULLSCREEN;
+        controller.show(WindowInsetsCompat.Type.statusBars());
       }
-      getWindow().setAttributes(params);
     }
 
     @Override
