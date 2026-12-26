@@ -36,6 +36,7 @@ public class Bookmarks extends Activity
     {
       super.onCreate(savedInstanceState);
       setContentView(R.layout.bookmarks);
+      SystemBarPadding.applyTo(findViewById(R.id.bookmarks_content));
       dbHelper = new Db(this);
       db = dbHelper.getWritableDatabase();
       final Bookmarks current_activity = this;
