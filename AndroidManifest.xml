@@ -27,7 +27,9 @@
             </intent-filter>
             <intent-filter>
                 <action android:name="sk.ksp.riso.svpismo.action.SHOW" />
+                <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
                 <data android:scheme="svpismo" />
             </intent-filter>
         </activity>
