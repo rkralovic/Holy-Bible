@@ -64,8 +64,8 @@ android {
   }
 
   androidResources {
-    // AssetManager.openFd requires uncompressed assets.
-    noCompress.add('')
+    // The reader maps the Bible database and stylesheets with AssetManager.openFd.
+    noCompress += ['bin', 'css']
   }
 
   signingConfigs {

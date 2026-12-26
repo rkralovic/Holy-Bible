@@ -45,10 +45,11 @@ public class History {
 
   ArrayDeque<Entry> readTable(String table) {
     ArrayDeque<Entry> data = new ArrayDeque<Entry>();
-    Cursor c = db.rawQuery("select url, scroll from " + table +
-                           " order by position asc", null);
-    while (c.moveToNext()) {
-      data.addLast(new Entry(c.getString(0), c.getFloat(1)));
+    try (Cursor c = db.rawQuery("select url, scroll from " + table +
+                                " order by position asc", null)) {
+      while (c.moveToNext()) {
+        data.addLast(new Entry(c.getString(0), c.getFloat(1)));
+      }
     }
     return data;
   }

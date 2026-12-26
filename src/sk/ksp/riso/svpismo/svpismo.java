@@ -48,7 +48,6 @@ public class svpismo extends AppCompatActivity
     static final String TAG = "svpismo";
     static final String prefname = "SvPismoPrefs";
     MappedByteBuffer db, css, css_inv;
-    long db_len, css_len, css_inv_len;
     int scale;
     float scroll_to = -1;
 
@@ -68,6 +67,14 @@ public class svpismo extends AppCompatActivity
       load();
     }
 
+    private MappedByteBuffer mapAsset(String name) throws IOException {
+      try (AssetFileDescriptor asset = getAssets().openFd(name);
+           FileInputStream stream = asset.createInputStream()) {
+        return stream.getChannel().map(FileChannel.MapMode.READ_ONLY,
+            asset.getStartOffset(), asset.getLength());
+      }
+    }
+
     public void load() {
       History.Entry entry = history.getCurrent();
       String url = entry.url;
@@ -76,14 +83,9 @@ public class svpismo extends AppCompatActivity
         scale = (int)(wv.getScale()*100);
 //        Log.v("svpismo", "load: getScale " + scale);
       }
-      String cnt;
-      if (nightmode) {
-        cnt = "data:text/html;charset=UTF-8," +
-               process(db, db_len, css_inv, css_inv_len, url, comments, is_broken_kitkat());
-      } else {
-        cnt = "data:text/html;charset=UTF-8," +
-              process(db, db_len, css, css_len, url, comments, is_broken_kitkat());
-      }
+      MappedByteBuffer style = nightmode ? css_inv : css;
+      String cnt = "data:text/html;charset=UTF-8," +
+          process(db, db.capacity(), style, style.capacity(), url, comments, is_broken_kitkat());
       wv.loadUrl(cnt);
       wv.setInitialScale(scale);
       wv_initialized = true;
@@ -264,27 +266,9 @@ public class svpismo extends AppCompatActivity
       });
 
       try {
-        {
-          AssetFileDescriptor dbf = getAssets().openFd("pismo.bin");
-          FileInputStream fis = dbf.createInputStream();
-          FileChannel channel = fis.getChannel();
-          db = channel.map(FileChannel.MapMode.READ_ONLY, dbf.getStartOffset(), dbf.getLength());
-          db_len = dbf.getLength();
-        }
-
-        {
-          AssetFileDescriptor dbf = getAssets().openFd("breviar.css");
-          FileChannel channel = dbf.createInputStream().getChannel();
-          css = channel.map(FileChannel.MapMode.READ_ONLY, dbf.getStartOffset(), dbf.getLength());
-          css_len = dbf.getLength();
-        }
-
-        {
-          AssetFileDescriptor dbf = getAssets().openFd("breviar-invert.css");
-          FileChannel channel = dbf.createInputStream().getChannel();
-          css_inv = channel.map(FileChannel.MapMode.READ_ONLY, dbf.getStartOffset(), dbf.getLength());
-          css_inv_len = dbf.getLength();
-        }
+        db = mapAsset("pismo.bin");
+        css = mapAsset("breviar.css");
+        css_inv = mapAsset("breviar-invert.css");
 
         tap_gesture_detector = new GestureDetector(this,
                                        new GestureDetector.SimpleOnGestureListener());
