@@ -80,6 +80,12 @@ android {
   }
   buildTypes {
     release {
+      optimization {
+        enable = true
+        keepRules {
+          files.add(file('proguard.cfg'))
+        }
+      }
       if (hasKeystoreProperties) {
         signingConfig = signingConfigs.release
       }

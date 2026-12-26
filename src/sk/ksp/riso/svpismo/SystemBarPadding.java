@@ -16,10 +16,10 @@ final class SystemBarPadding {
     final int initialBottom = target.getPaddingBottom();
 
     ViewCompat.setOnApplyWindowInsetsListener(target, (view, insets) -> {
-      Insets bars = insets.getInsets(
-          WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.displayCutout());
-      view.setPadding(initialLeft + bars.left, initialTop + bars.top,
-          initialRight + bars.right, initialBottom + bars.bottom);
+      Insets safe = insets.getInsets(WindowInsetsCompat.Type.systemBars()
+          | WindowInsetsCompat.Type.displayCutout() | WindowInsetsCompat.Type.ime());
+      view.setPadding(initialLeft + safe.left, initialTop + safe.top,
+          initialRight + safe.right, initialBottom + safe.bottom);
       return insets;
     });
     ViewCompat.requestApplyInsets(target);

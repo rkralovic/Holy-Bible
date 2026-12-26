@@ -2,6 +2,9 @@
 <resources xmlns:android="http://schemas.android.com/apk/res/android">
   <style name="LocalTheme" parent="@style/Theme.AppCompat.NoActionBar">
     <item name="colorPrimary">@color/colorPrimary</item>
+    <!-- Transparent bars for edge-to-edge on Android 14 and earlier. -->
+    <item name="android:statusBarColor">@android:color/transparent</item>
+    <item name="android:navigationBarColor">@android:color/transparent</item>
   </style>
   <style name="ListEntry" parent="LocalTheme">
     <item name="android:paddingLeft">?android:attr/listPreferredItemPaddingLeft</item>

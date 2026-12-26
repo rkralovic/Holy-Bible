@@ -13,6 +13,8 @@ import android.widget.*;
 
 import android.util.Log;
 
+import androidx.core.view.WindowCompat;
+
 import java.lang.Float;
 import java.net.URLDecoder;
 import java.util.regex.Pattern;
@@ -35,6 +37,7 @@ public class Bookmarks extends Activity
     public void onCreate(Bundle savedInstanceState)
     {
       super.onCreate(savedInstanceState);
+      WindowCompat.setDecorFitsSystemWindows(getWindow(), false);
       setContentView(R.layout.bookmarks);
       SystemBarPadding.applyTo(findViewById(R.id.bookmarks_content));
       dbHelper = new Db(this);
